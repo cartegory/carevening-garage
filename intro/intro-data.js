@@ -10,7 +10,7 @@ window.ACAR_INTRO = {
 
   /* FM 채널: youtube = 유튜브 주소를 그대로 붙여 넣어요(영상 하나든 플레이리스트든). 비우면 '준비 중' */
   channels: [
-    { freq: 88.1,  name: 'EVENING DRIVE', desc: '해 질 무렵 국도를 달릴 때', youtube: 'https://youtu.be/PU0g45uEI84' },
+    { freq: 88.1,  name: 'EVENING DRIVE', desc: '해 질 무렵 국도를 달릴 때', youtube: 'https://youtube.com/playlist?list=PLN6uzZZQSivIBjd9AlQrP9_nKvnUNAt-E' },
     { freq: 91.7,  name: 'CITY POP 1981', desc: '시티와 모토콤포가 달리던 도쿄', youtube: '' },
     { freq: 96.5,  name: 'MADNESS & SKA', desc: '아카이브닝이 다룬 음악 이야기', youtube: '' },
     { freq: 101.3, name: 'HIP-HOP GARAGE', desc: '랩 가사 속 그 차들', youtube: '' },
