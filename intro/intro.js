@@ -70,6 +70,12 @@
 #acar-fm iframe{display:block;width:296px;height:200px;border:0;border-radius:6px;background:#000}
 #acar-fm .none{font-size:13px;color:#a9a39a;padding:4px 0 2px}
 #acar-fm.min .vid{position:absolute;left:-9999px}
+#acar-ov .vslot{height:200px;margin-top:14px;border-radius:8px;background:#0b0b0b;border:1px dashed #3a3733;display:flex;align-items:center;justify-content:center;color:#8f897f;font-size:13px;text-align:center;padding:0 12px}
+#acar-fm.docked{z-index:2147483001;box-shadow:none;background:transparent;transition:none}
+#acar-fm.docked .bar{display:none}
+#acar-fm.docked .vid{padding:0}
+#acar-fm.docked iframe{width:100%;height:200px}
+#acar-fm.docked .none{display:none}
 @media(max-width:600px){#acar-fm{left:12px;right:12px;width:auto}#acar-fm iframe{width:100%}#acar-ov .radio{padding:16px}}
 `;
 
@@ -175,6 +181,8 @@
           ${D.channels.map(c => `<i class="st" style="left:${pct(c.freq)}%"></i>`).join('')}<i class="nd"></i></div>
         <div class="row"><div class="presets">${D.channels.map((c, i) => `<button type="button" data-i="${i}" aria-label="${esc(c.freq + ' ' + c.name)}">${i + 1}</button>`).join('')}</div>
           <div class="knob" role="slider" tabindex="0" aria-label="다이얼"><i></i></div></div>
+        <div class="vslot">이 채널의 플레이리스트를 준비하고 있어요.</div>
+        <p class="tip vtip">화면 속 재생 버튼을 누르면 음악이 나와요. 음악은 둘러보는 동안 계속 흘러요.</p>
         <div class="row"><div class="go"><button class="btn play" type="button">이 채널 들으며 둘러보기</button><button class="btn ghost quiet" type="button">음악 없이 둘러보기</button></div></div>
         <p class="tip">다이얼을 돌리거나 1~${D.channels.length} 버튼을 눌러 채널을 고르세요.</p>
       </div></div>`;
@@ -232,7 +240,7 @@
     ov.querySelector('.knob').style.transform = `rotate(${(freq - FMIN) * 34}deg)`;
     ov.querySelector('.nm').textContent = on ? `${D.channels[i].name} — ${D.channels[i].desc}` : '……';
     ov.querySelectorAll('.presets button').forEach((b, j) => b.setAttribute('aria-pressed', String(on && j === i)));
-    if (on) chIdx = i;
+    if (on) { chIdx = i; clearTimeout(tune.t); tune.t = setTimeout(() => loadCh(D.channels[i]), 350) }
     ov.querySelector('.play').disabled = !on; ov.querySelector('.play').style.opacity = on ? 1 : .45;
     if (!quiet) staticLevel(on ? .015 : .14);
   }
@@ -243,7 +251,24 @@
     try { sessionStorage.setItem(KEY, '1') } catch (e) { }
     ov.classList.add('out'); document.documentElement.style.overflow = '';
     setTimeout(() => ov.remove(), 1000);
-    player(ch);
+    removeEventListener('resize', dock);
+    const fm = document.getElementById('acar-fm');
+    if (ch && fm && fm.dataset.ch === String(ch.freq)) { fm.classList.remove('docked'); fm.style.cssText = ''; fm.querySelector('.bar b').textContent = ch.freq.toFixed(1); fm.querySelector('.bar span').textContent = ch.name }
+    else player(ch);
+  }
+  /* FM 화면 안의 자리(.vslot) 위에 플레이어를 겹쳐 둔다. 같은 플레이어를 그대로 구석으로 옮기므로 음악이 끊기지 않는다 */
+  function dock() {
+    const fm = document.getElementById('acar-fm'), sl = ov && ov.querySelector('.vslot'); if (!fm || !sl || !fm.classList.contains('docked')) return;
+    const r = sl.getBoundingClientRect(); fm.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;right:auto;bottom:auto`;
+  }
+  function loadCh(ch) {
+    const yt = ytSrc(ch.youtube), sl = ov.querySelector('.vslot');
+    let fm = document.getElementById('acar-fm');
+    if (!yt) { if (fm) fm.remove(); sl.textContent = '이 채널의 플레이리스트를 준비하고 있어요.'; return }
+    if (fm && fm.dataset.ch === String(ch.freq)) return;
+    if (fm) fm.remove();
+    player(ch); fm = document.getElementById('acar-fm'); fm.classList.add('docked'); sl.textContent = '';
+    dock(); addEventListener('resize', dock);
   }
 
   /* 유튜브 주소 아무 모양이나(영상 하나, 플레이리스트, youtu.be 짧은 주소, ID만) → 재생 주소 */
@@ -260,7 +285,7 @@
   }
   function player(ch) {
     let fm = document.getElementById('acar-fm'); if (fm) fm.remove();
-    fm = document.createElement('div'); fm.id = 'acar-fm';
+    fm = document.createElement('div'); fm.id = 'acar-fm'; fm.dataset.ch = ch ? String(ch.freq) : '';
     const yt = ytSrc(ch && ch.youtube);
     const vid = yt ? `<iframe src="${esc(yt)}" title="${esc(ch.name)} 플레이리스트" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
       : `<p class="none">${ch ? '이 채널의 플레이리스트를 준비하고 있어요.' : '음악 없이 둘러보는 중이에요.'}</p>`;
