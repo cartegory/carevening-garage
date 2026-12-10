@@ -96,6 +96,8 @@ html.noreq .req{display:none}
 .cover{min-height:190px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
 .cover .k{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:800;font-size:15px}
 .cover h3{font-size:21px;font-weight:800}
+.card.link{color:inherit;transition:transform .15s}.card.link:hover{transform:translateY(-2px)}.card.link:hover h3{text-decoration:underline}
+.card .go{margin:0 16px 16px;font-size:14px;font-weight:700;color:var(--ink)}
 .card p{margin:0;padding:12px 16px 16px;font-size:14px;color:var(--mute)}
 .card .st{display:inline-block;margin:0 16px 14px;font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 9px;align-self:flex-start}
 @media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}.cover{min-height:130px}}
@@ -331,7 +333,11 @@ function renderReads(){
   const keys=['always','wheel:'+st.wheel];
   let list=G.articles.filter(a=>keys.includes(a.when));
   for(const a of G.articles){if(list.length>=3)break;if(!list.includes(a))list.push(a)}
-  $('#reads').innerHTML=list.slice(0,3).map(a=>`<div class="card"><div class="cover" style="background:${COV[a.series]||'#141312'}"><span class="k">${esc(a.series)}</span><h3>${esc(a.title)}</h3></div><p>${esc(a.teaser)}</p></div>`).join('');
+  $('#reads').innerHTML=list.slice(0,3).map(a=>{
+    const inner=`<div class="cover" style="background:${COV[a.series]||'#141312'}"><span class="k">${esc(a.series)}</span><h3>${esc(a.title)}</h3></div><p>${esc(a.teaser)}</p>`;
+    const ok=/^https:\/\//.test(a.url||'');
+    return ok?`<a class="card link" href="${esc(a.url)}" target="_blank" rel="noopener">${inner}<span class="go">읽으러 가기 →</span></a>`:`<div class="card">${inner}</div>`;
+  }).join('');
 }
 
 /* ---------- events ---------- */
