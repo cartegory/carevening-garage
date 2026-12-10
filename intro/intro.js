@@ -7,16 +7,23 @@
   const force = /[?&]intro=1/.test(location.search);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const css = `
-#acar-ov{position:fixed;inset:0;z-index:2147483000;background:#050505;color:#f1eee9;font-family:Pretendard,'Noto Sans KR',sans-serif;overflow:hidden;opacity:1;transition:opacity .9s}
+#acar-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#050505;color:#f1eee9;font-family:Pretendard,'Noto Sans KR',sans-serif;overflow:hidden;opacity:1;transition:opacity .9s}
 #acar-ov.out{opacity:0;pointer-events:none}
 #acar-ov *{box-sizing:border-box}
 #acar-ov .lat{font-family:Archivo,sans-serif;font-stretch:72%}
 #acar-ov .skip{position:absolute;top:16px;right:16px;z-index:5;background:transparent;color:#a9a39a;border:1px solid #3a3733;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
 #acar-ov .skip:hover{color:#fff;border-color:#888}
-#acar-ov .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .8s}
+#acar-ov .stage{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;transition:opacity .8s}
 #acar-ov .stage.hide{opacity:0;pointer-events:none}
 #acar-ov .dash{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
-#acar-ov .dash svg,#acar-ov .dash img{position:absolute;inset:0;width:100%;height:100%}
+#acar-ov .dash svg,#acar-ov .dash img{position:absolute;top:0;left:0;width:100%;height:100%}
+#acar-ov .dash.photo{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;max-width:none;aspect-ratio:auto}
+#acar-ov .dash.photo img{object-fit:cover;filter:brightness(.22) saturate(.5);transition:filter .5s}
+#acar-ov.ign .dash.photo img{filter:brightness(.62) saturate(.85)}
+#acar-ov.run .dash.photo img{filter:brightness(1) saturate(1);transition:filter 1.2s}
+#acar-ov .kring{fill:none;stroke:#f1eee9;stroke-width:2;opacity:.8;animation:acarPulse 1.6s infinite}
+#acar-ov.ign .kring{display:none}
+@keyframes acarPulse{0%{opacity:.85}70%{opacity:0}100%{opacity:0}}
 #acar-ov .needle{transition:transform 1.1s cubic-bezier(.3,.0,.2,1)}
 #acar-ov .keyg{transition:transform .45s cubic-bezier(.4,1.6,.5,1);cursor:pointer}
 #acar-ov .keyg:focus{outline:none}
@@ -31,7 +38,7 @@
 #acar-ov .btn.startbtn{display:none;position:absolute;left:50%;bottom:14%;transform:translateX(-50%);background:#f1eee9;color:#141312;border:0}
 @media (pointer:coarse),(max-aspect-ratio:1/1){#acar-ov .btn.startbtn{display:inline-flex}#acar-ov .hint{bottom:8%}#acar-ov .dash{width:135vw;max-width:none}}
 @keyframes acarBlink{50%{opacity:.35}}
-#acar-ov .beam{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;background:
+#acar-ov .beam{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity 1.4s;background:
  radial-gradient(ellipse 34% 46% at 36% 54%,rgba(255,246,220,.97),rgba(255,240,205,.5) 50%,transparent 76%),
  radial-gradient(ellipse 34% 46% at 64% 54%,rgba(255,246,220,.97),rgba(255,240,205,.5) 50%,transparent 76%),#050505}
 #acar-ov .beam.on{opacity:1}
@@ -138,7 +145,7 @@
   }
   function needleSVG(g, i) {
     return `<g class="needle" id="acar-nd${i}" style="transform-origin:${g.x}px ${g.y}px;transform:rotate(${g.from}deg)">
-      <path d="M${g.x - 5} ${g.y + 24} L${g.x} ${g.y - g.len} L${g.x + 5} ${g.y + 24}Z" fill="#ff6a1f"/></g><circle cx="${g.x}" cy="${g.y}" r="16" fill="#1a1918" stroke="#444" stroke-width="2"/>`;
+      <path d="M${g.x - (g.w || 5)} ${g.y + g.len * .16} L${g.x} ${g.y - g.len} L${g.x + (g.w || 5)} ${g.y + g.len * .16}Z" fill="#ff8a2a" filter="url(#ndglow)"/></g>${D.dash.photo ? '' : `<circle cx="${g.x}" cy="${g.y}" r="16" fill="#1a1918" stroke="#444" stroke-width="2"/>`}`;
   }
   function dashSVG() {
     const d = D.dash, [g0, g1] = d.gauges, k = d.key;
@@ -150,8 +157,18 @@
       <g class="warn"><circle cx="782" cy="247" r="9" fill="#d42a1f"/><circle cx="818" cy="247" r="9" fill="#f2c318"/><circle cx="782" cy="297" r="9" fill="#f2c318"/><circle cx="818" cy="297" r="9" fill="#d42a1f"/></g>
       <path d="M420 900 Q800 600 1180 900" stroke="#1d1b19" stroke-width="70" fill="none"/>
       ${gaugeSVG(g0, 0)}${gaugeSVG(g1, 1)}`;
+    const defs = `<defs><radialGradient id="glw"><stop offset="0" stop-color="#ffb066" stop-opacity=".22"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></radialGradient>
+      <filter id="ndglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      ${d.photo ? `<pattern id="kpat" patternUnits="userSpaceOnUse" x="0" y="0" width="${d.w}" height="${d.h}"><image href="${esc(d.photo)}" x="0" y="0" width="${d.w}" height="${d.h}"/></pattern>` : ''}</defs>`;
+    if (d.photo) return `<svg viewBox="0 0 ${d.w} ${d.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="계기판과 키">${defs}
+      ${needleSVG(g0, 0)}${needleSVG(g1, 1)}
+      <circle class="kring" cx="${k.x}" cy="${k.y}" r="${k.r * 1.25}"/>
+      <g class="keyg" id="acar-key" tabindex="0" role="button" aria-label="키를 돌려 시동 걸기" style="transform-origin:${k.x}px ${k.y}px">
+        <circle cx="${k.x}" cy="${k.y}" r="${k.r}" fill="url(#kpat)"/>
+        <circle cx="${k.x}" cy="${k.y + k.r * 1.5}" r="${k.r * 3}" fill="transparent"/>
+      </g></svg>`;
     return `<svg viewBox="0 0 ${d.w} ${d.h}" aria-hidden="false" role="img" aria-label="계기판">
-      <defs><radialGradient id="glw"><stop offset="0" stop-color="#ffb066" stop-opacity=".22"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></radialGradient></defs>
+      ${defs}
       ${bg}${needleSVG(g0, 0)}${needleSVG(g1, 1)}
       <circle cx="${k.x}" cy="${k.y}" r="${k.r * 1.9}" fill="#1a1918" stroke="#3a3733" stroke-width="4"/>
       <circle cx="${k.x}" cy="${k.y}" r="${k.r * 1.5}" fill="none" stroke="#57524c" stroke-width="2" stroke-dasharray="4 8"/>
@@ -173,8 +190,8 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     ov = document.createElement('div'); ov.id = 'acar-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'A CAR EVENING 시동');
     ov.innerHTML = `<button class="skip" type="button">${esc(D.skipText)}</button>
-      <div class="stage s-dash"><div class="dash">${D.dash.photo ? `<img src="${esc(D.dash.photo)}" alt="">` : ''}${dashSVG()}</div><p class="hint">키를 눌러 시동을 걸어 보세요</p><button class="btn startbtn" type="button">시동 걸기</button></div>
-      <div class="stage s-beam hide"><div class="beam"></div><div class="cover"><small class="lat">${esc(D.issue.month)} · ${esc(D.issue.label)}</small><h1 class="lat">${esc(D.issue.car)}</h1><p>${esc(D.issue.line)}</p><button class="btn to-fm" type="button">라디오 켜기 →</button></div></div>
+      <div class="stage s-dash"><div class="dash${D.dash.photo ? ' photo' : ''}">${D.dash.photo ? `<img src="${esc(D.dash.photo)}" alt="">` : ''}${dashSVG()}</div><p class="hint">키를 눌러 시동을 걸어 보세요</p><button class="btn startbtn" type="button">시동 걸기</button></div>
+      <div class="stage s-beam hide"><div class="beam"></div><div class="cover"><small class="lat">${esc(D.issue.month)} · ${esc(D.issue.label)}</small><h1 class="lat">${esc(D.issue.car)}</h1><p>${esc(D.issue.line)}</p></div></div>
       <div class="stage s-fm hide"><div class="radio">
         <div class="lcd" aria-live="polite"><b class="f">${freq.toFixed(1)}</b><span>FM · A CAR EVENING</span><em class="nm"></em></div>
         <div class="scale" role="slider" tabindex="0" aria-label="주파수" aria-valuemin="${FMIN}" aria-valuemax="${FMAX}"><div class="nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
@@ -192,7 +209,6 @@
     keyEl.addEventListener('click', start); keyEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start() } });
     ov.querySelector('.startbtn').addEventListener('click', start);
     ov.querySelector('.skip').addEventListener('click', () => finish(null));
-    ov.querySelector('.to-fm').addEventListener('click', toFM);
     ov.querySelector('.play').addEventListener('click', () => finish(D.channels[chIdx]));
     ov.querySelector('.quiet').addEventListener('click', () => finish(null));
     setupTuner();
@@ -207,8 +223,8 @@
     if (a) crank(t + .35, 1.3);
     setTimeout(() => { key.style.transform = 'rotate(70deg)'; D.dash.gauges.forEach((g, i) => { ov.querySelector('#acar-nd' + i).style.transform = `rotate(${g.to}deg)` }) }, 350);
     setTimeout(() => { if (a) engine(a.currentTime); ov.classList.add('run'); key.style.transform = 'rotate(40deg)';
-      D.dash.gauges.forEach((g, i) => { const idleA = i === 1 ? g.from + (g.to - g.from) * .12 : g.from; ov.querySelector('#acar-nd' + i).style.transform = `rotate(${idleA}deg)` }) }, 1700);
-    setTimeout(() => { swap('s-dash', 's-beam'); setTimeout(() => ov.querySelector('.beam').classList.add('on'), 50); setTimeout(() => ov.querySelector('.cover').classList.add('on'), 700) }, 3300);
+      D.dash.gauges.forEach((g, i) => { const idleA = g.idle != null ? g.idle : (i === 1 ? g.from + (g.to - g.from) * .12 : g.from); ov.querySelector('#acar-nd' + i).style.transform = `rotate(${idleA}deg)` }) }, 1700);
+    setTimeout(() => { swap('s-dash', 's-beam'); setTimeout(() => ov.querySelector('.beam').classList.add('on'), 50); setTimeout(() => ov.querySelector('.cover').classList.add('on'), 700); setTimeout(toFM, 3600) }, 3300);
   }
   function swap(a, b) { ov.querySelector('.' + a).classList.add('hide'); ov.querySelector('.' + b).classList.remove('hide') }
   function toFM() { audio(); engineFade(1.2); swap('s-beam', 's-fm'); staticOn(); tune(freq, true); setTimeout(() => ov.querySelector('.presets button').focus(), 600) }

@@ -4,9 +4,10 @@ window.ACAR_INTRO = {
 
   /* 대시보드: photo를 넣으면 사진 위에 키·바늘·불빛을 얹어요. 비우면 임시 그림.
      좌표는 사진 크기 기준(px). key = 키 구멍 중심, gauges = 바늘 중심과 길이, 각도(도) */
-  dash: { photo: '', w: 1600, h: 900,
-          key: { x: 1240, y: 640, r: 34 },
-          gauges: [ { x: 560, y: 360, len: 150, from: -135, to: 135 }, { x: 1040, y: 360, len: 150, from: -135, to: 135 } ] },
+  dash: { photo: 'assets/dash.jpg', w: 864, h: 1152,
+          key: { x: 611, y: 662, r: 26 },
+          gauges: [ { x: 421, y: 509, len: 44, from: -133, to: 128, idle: -133, w: 1.9 },     // 속도계 (사진 속 바늘은 지워 둠)
+                    { x: 539, y: 518, len: 40, from: -125, to: 135, idle: -96, w: 1.8 } ] }, // 회전계, idle = 공회전 바늘 각도
 
   /* FM 채널: youtube = 유튜브 주소를 그대로 붙여 넣어요(영상 하나든 플레이리스트든). 비우면 '준비 중' */
   channels: [
